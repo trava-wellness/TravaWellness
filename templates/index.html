@@ -1540,67 +1540,6 @@ document.addEventListener("DOMContentLoaded", function () {
     </style>
 </section>
 
-<!-- Floating Review (single card, moves left → right) -->
-<div id="review-fade-container">
-    <div id="review-fade-card"></div>
-</div>
-
-
-<script>
-    const reviews = [
-        {% for r in testimonials %}
-            {
-                content: `{{ r.content | replace('\n', ' ') }}`,
-                author: "{{ r.client_name }}"
-            },
-        {% endfor %}
-    ];
-
-    let index = 0;
-    let side = "left"; // left first
-
-    function showReview() {
-        const card = document.getElementById("review-fade-card");
-
-        const r = reviews[index];
-
-        // Alternate text color purple → gold → purple...
-        const textColor = index % 2 === 0 ? "#500060" : "#b67a3e";
-        card.style.color = textColor;
-
-        // Move card to left or right
-        if (side === "left") {
-            card.style.left = "20px";
-            card.style.right = "auto";
-            side = "right"; // next one will appear on the right
-        } else {
-            card.style.right = "20px";
-            card.style.left = "auto";
-            side = "left"; // next one will appear on the left
-        }
-
-        // Update content
-        card.innerHTML = `
-            <p>“${r.content}”</p>
-            <span>– ${r.author}</span>
-        `;
-
-        // Restart animation
-        card.classList.remove("fade-animate");
-        void card.offsetWidth;
-        card.classList.add("fade-animate");
-
-        // Next review
-        index = (index + 1) % reviews.length;
-    }
-
-    // First review
-    showReview();
-
-    // Faster timing: every 5 seconds
-    setInterval(showReview, 5000);
-</script>
-
 
 <!-- CTA Section -->
 <section class="cta-section animate-on-scroll">
