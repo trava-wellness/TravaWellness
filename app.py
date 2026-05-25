@@ -18,8 +18,11 @@ app = Flask(__name__)
 app.config.from_object(Config)
 CORS(app, resources={r"/api/*": {"origins": os.environ.get("FRONTEND_ORIGIN", "*")}})
 
-# Ensure database directory exists
-os.makedirs('database', exist_ok=True)
+# Ensure local SQLite directory exists (no-op on read-only serverless FS).
+try:
+    os.makedirs('database', exist_ok=True)
+except OSError:
+    pass
 
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
@@ -269,12 +272,41 @@ def ensure_booking_schema():
         print(f"ensure_booking_schema: {e}")
 
 
-# Create database tables
-with app.app_context():
-    db.create_all()
-    ensure_booking_schema()
-    print("Database tables created successfully!")
-    purge_old_contact_messages()
+def _is_serverless() -> bool:
+    return os.environ.get("VERCEL") == "1" or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") is not None
+
+
+def init_db():
+    """Run create_all + light maintenance. Safe to call manually.
+
+    We intentionally DO NOT call this on every cold start in serverless,
+    because it opens a Neon connection per invocation (burns compute quota).
+    """
+    with app.app_context():
+        try:
+            db.create_all()
+            ensure_booking_schema()
+            print("Database tables created successfully!")
+        except Exception as e:
+            print(f"init_db: create_all failed: {e}")
+            return
+        try:
+            purge_old_contact_messages()
+        except Exception as e:
+            print(f"init_db: purge skipped: {e}")
+
+
+# Only auto-initialize the schema outside serverless. In serverless
+# (Vercel/Lambda) run `flask --app app init-db` or `INIT_DB=1 python app.py`
+# once after deploy.
+if not _is_serverless() or os.environ.get("INIT_DB", "").lower() in ("1", "true", "yes"):
+    init_db()
+
+
+@app.cli.command("init-db")
+def _cli_init_db():
+    """Create tables and run light maintenance (one-shot, opt-in)."""
+    init_db()
 
 # Service Data
 SERVICES_DATA = {
@@ -1289,12 +1321,26 @@ app.register_blueprint(public_api)
 app.register_blueprint(admin_api)
 app.register_blueprint(admin_views)
 
-with app.app_context():
-    seed_default_admin()
-    seed_services_catalog()
-    backfill_missing_service_prices()
-    ensure_booking_schema()
-    seed_legacy_blog_posts()
+def _run_seed_tasks():
+    """Idempotent seed/maintenance tasks. Skip silently if the DB is unreachable."""
+    with app.app_context():
+        for name, fn in (
+            ("seed_default_admin", seed_default_admin),
+            ("seed_services_catalog", seed_services_catalog),
+            ("backfill_missing_service_prices", backfill_missing_service_prices),
+            ("ensure_booking_schema", ensure_booking_schema),
+            ("seed_legacy_blog_posts", seed_legacy_blog_posts),
+        ):
+            try:
+                fn()
+            except Exception as e:
+                db.session.rollback()
+                print(f"{name}: skipped ({e.__class__.__name__})")
+
+
+# Same rule as init_db(): don't open DB connections on every serverless cold start.
+if not _is_serverless() or os.environ.get("INIT_DB", "").lower() in ("1", "true", "yes"):
+    _run_seed_tasks()
 
 if __name__ == '__main__':
     # Create necessary directories
