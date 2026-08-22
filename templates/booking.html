@@ -128,89 +128,6 @@
     }
 }
 
-.booking-hero {
-    position: relative;
-    height: 70vh;
-    width: 100%;
-    overflow: hidden;
-    background: linear-gradient(135deg, #1a0f1f, #3d1747);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Floating particles canvas */
-#spaParticles {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-}
-
-/* Buddha glow circle */
-.buddha-glow {
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(circle, rgba(224,180,116,0.45), rgba(0,0,0,0));
-    border-radius: 50%;
-    animation: pulseGlow 6s ease-in-out infinite;
-    z-index: 1;
-}
-
-/* Text overlay */
-.hero-overlay {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    color: white;
-}
-
-.hero-title {
-    font-size: 3.2rem;
-    font-weight: 300;
-    margin-bottom: 10px;
-    opacity: 0;
-    animation: fadeUp 1.4s ease forwards;
-}
-
-.hero-subtitle {
-    font-size: 1.4rem;
-    opacity: 0;
-    animation: fadeUp 1.8s ease forwards;
-}
-
-.hero-divider {
-    width: 80px;
-    height: 2px;
-    background: #d4a574;
-    margin: 20px auto;
-    opacity: 0;
-    animation: fadeUp 2.2s ease forwards;
-}
-
-.hero-small-text {
-    font-size: 1rem;
-    color: rgba(255,255,255,0.75);
-    opacity: 0;
-    animation: fadeUp 2.6s ease forwards;
-}
-
-/* Smooth animations */
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulseGlow {
-    0%, 100% { transform: scale(1); opacity: 0.5; }
-    50% { transform: scale(1.15); opacity: 1; }
-}
-
-
-
-    
     .booking-steps {
         display: flex;
         justify-content: center;
@@ -363,52 +280,6 @@
     }
 }
 
-/* ------------ HERO SECTION RESPONSIVE ------------ */
-@media (max-width: 768px) {
-    .booking-hero {
-        height: 55vh !important;
-        min-height: 420px;
-    }
-
-    .hero-title {
-        font-size: 2rem !important;
-        margin-bottom: 8px;
-    }
-
-    .hero-subtitle {
-        font-size: 1.1rem !important;
-    }
-
-    .hero-divider {
-        margin: 15px auto;
-        width: 60px;
-    }
-
-    .hero-small-text {
-        font-size: 0.9rem;
-        max-width: 85%;
-        margin: auto;
-    }
-
-    .buddha-glow {
-        width: 250px;
-        height: 250px;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
-    #spaParticles {
-        height: 100% !important;
-    }
-}
-
-/* Small devices (360–480px) */
-@media (max-width: 480px) {
-    .hero-title {
-        font-size: 1.7rem !important;
-    }
-}
-
 /* ------------ BOOKING FORM RESPONSIVE ------------ */
 @media (max-width: 768px) {
     .booking-card {
@@ -522,14 +393,6 @@
     }
 }
 
-/* ------------ PARTICLES CANVAS RESPONSIVE ------------ */
-@media (max-width: 768px) {
-    canvas#spaParticles {
-        width: 100% !important;
-        height: 100% !important;
-    }
-}
-
 /* ------------ ANIMATION PERFORMANCE FOR MOBILE ------------ */
 @media (max-width: 600px) {
     .scroll-animate {
@@ -542,26 +405,6 @@
 {% endblock %}
 
 {% block content %}
-<section class="booking-hero">
-    <canvas id="spaParticles"></canvas>
-
-    <div class="hero-overlay">
-        <div class="buddha-glow"></div>
-
-        <div class="hero-content">
-            <h1 class="hero-title">Begin Your Journey to Serenity</h1>
-            <p class="hero-subtitle">Book a Tranquil Spa Experience</p>
-
-            <div class="hero-divider"></div>
-
-            <p class="hero-small-text">
-                Calm your mind • Restore your energy • Embrace pure wellness
-            </p>
-        </div>
-    </div>
-</section>
-
-
 <section class="booking-section">
     <div class="container">
         <div class="section-header">
@@ -920,48 +763,10 @@
     });
 </script>
 <script>
-const canvas = document.getElementById("spaParticles");
-const ctx = canvas.getContext("2d");
-
-function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = document.querySelector(".booking-hero").offsetHeight;
-}
-resize();
-window.addEventListener("resize", resize);
-
-const particles = [];
-for (let i = 0; i < 50; i++) {
-    particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        s: Math.random() * 2 + 0.5,
-        a: Math.random() * 0.6 + 0.1
-    });
-}
-
-function animateParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    particles.forEach(p => {
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(255,255,255,${p.a})`;
-        ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
-        ctx.fill();
-
-        p.y -= 0.3;
-        if (p.y < 0) p.y = canvas.height;
-    });
-
-    requestAnimationFrame(animateParticles);
-}
-animateParticles();
-</script>
-<script>
 document.addEventListener("DOMContentLoaded", () => {
 
     const elements = document.querySelectorAll(
-        ".booking-section, .booking-hero, .form-row, .form-group, .btn, .section-header"
+        ".booking-section, .form-row, .form-group, .btn, .section-header"
     );
 
     elements.forEach(el => {
